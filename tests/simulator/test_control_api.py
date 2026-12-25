@@ -75,6 +75,18 @@ async def test_inject_fault_non_string_type_is_400_not_500(aiohttp_client, state
     assert states[1].active_fault is None
 
 
+@pytest.mark.parametrize("raw_body", ["[1, 2, 3]", '"overspeed"', "42", "null"])
+async def test_inject_fault_non_object_body_is_400_not_500(aiohttp_client, states, raw_body):
+    client = await aiohttp_client(build_control_app(states))
+    resp = await client.post(
+        "/turbines/1/faults",
+        data=raw_body,
+        headers={"Content-Type": "application/json"},
+    )
+    assert resp.status == 400
+    assert states[1].active_fault is None
+
+
 async def test_inject_fault_invalid_duration_is_400(aiohttp_client, states):
     client = await aiohttp_client(build_control_app(states))
     resp = await client.post("/turbines/1/faults", json={"type": "overspeed", "duration_s": -5})
