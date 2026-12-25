@@ -45,6 +45,8 @@ def build_control_app(turbine_states: dict[int, TurbineState]) -> web.Applicatio
             body = await request.json()
         except ValueError:
             body = {}
+        if not isinstance(body, dict):
+            body = {}
         fault_name = body.get("type")
         if not fault_name:
             raise web.HTTPBadRequest(text='missing required field "type"')
