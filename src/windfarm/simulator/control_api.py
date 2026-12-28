@@ -56,7 +56,10 @@ def build_control_app(turbine_states: dict[int, TurbineState]) -> web.Applicatio
             raise web.HTTPBadRequest(text=str(exc)) from exc
         duration_s = body.get("duration_s", DEFAULT_FAULT_DURATION_S)
         if duration_s is not None and (
-            not isinstance(duration_s, (int, float)) or not math.isfinite(duration_s) or duration_s <= 0
+            isinstance(duration_s, bool)
+            or not isinstance(duration_s, (int, float))
+            or not math.isfinite(duration_s)
+            or duration_s <= 0
         ):
             raise web.HTTPBadRequest(text="duration_s must be a positive number, or null for indefinite")
         state.inject_fault(fault_type, duration_s)
