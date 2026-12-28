@@ -103,6 +103,16 @@ async def test_inject_fault_non_finite_duration_is_400(aiohttp_client, states, d
     assert states[1].active_fault is None
 
 
+@pytest.mark.parametrize("duration_s", [True, False])
+async def test_inject_fault_boolean_duration_is_400(aiohttp_client, states, duration_s):
+    client = await aiohttp_client(build_control_app(states))
+    resp = await client.post("/turbines/1/faults", json={"type": "overspeed", "duration_s": duration_s})
+    assert resp.status == 400
+    body = await resp.text()
+    assert "duration_s must be a positive number, or null for indefinite" in body
+    assert states[1].active_fault is None
+
+
 async def test_inject_fault_response_never_contains_non_finite_json_tokens(aiohttp_client, states):
     client = await aiohttp_client(build_control_app(states))
     resp = await client.post("/turbines/1/faults", json={"type": "overspeed", "duration_s": math.inf})
